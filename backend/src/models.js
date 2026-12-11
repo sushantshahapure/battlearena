@@ -1,0 +1,8 @@
+import mongoose from 'mongoose';
+const {Schema,model}=mongoose;
+const opts={timestamps:true};
+export const User=model('User',new Schema({name:{type:String,required:true},email:{type:String,required:true,unique:true,lowercase:true},password:{type:String,required:true},role:{type:String,enum:['admin','player'],default:'player'}},opts));
+export const Tournament=model('Tournament',new Schema({name:{type:String,required:true},game:{type:String,enum:['BGMI','Free Fire','Valorant'],required:true},format:{type:String,enum:['battle-royale','single-elimination'],required:true},description:{type:String,default:''},date:{type:Date,required:true},status:{type:String,enum:['upcoming','active','completed'],default:'upcoming'},maxTeams:{type:Number,default:16,min:2,max:100},createdBy:{type:Schema.Types.ObjectId,ref:'User'}},opts));
+export const Team=model('Team',new Schema({name:{type:String,required:true},captain:{type:Schema.Types.ObjectId,ref:'User',required:true},players:[{type:String,required:true}],tournament:{type:Schema.Types.ObjectId,ref:'Tournament',required:true},createdBy:{type:Schema.Types.ObjectId,ref:'User'}},opts));
+Team.schema.index({name:1,tournament:1},{unique:true});
+export const Match=model('Match',new Schema({tournament:{type:Schema.Types.ObjectId,ref:'Tournament',required:true},round:{type:Number,default:1},scheduledAt:{type:Date,required:true},teams:[{type:Schema.Types.ObjectId,ref:'Team'}],status:{type:String,enum:['scheduled','completed'],default:'scheduled'},scores:[{team:{type:Schema.Types.ObjectId,ref:'Team'},placement:Number,kills:{type:Number,default:0},points:{type:Number,default:0}}],winner:{type:Schema.Types.ObjectId,ref:'Team',default:null}},opts));

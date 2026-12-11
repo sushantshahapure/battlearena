@@ -1,0 +1,6 @@
+import 'dotenv/config';import mongoose from 'mongoose';import bcrypt from 'bcryptjs';import {User,Tournament} from './models.js';
+if(!process.env.ADMIN_EMAIL||!process.env.ADMIN_PASSWORD||process.env.ADMIN_PASSWORD.length<12)throw new Error('Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) in .env');
+await mongoose.connect(process.env.MONGO_URI||'mongodb://127.0.0.1:27017/battlearena');
+let admin=await User.findOne({email:process.env.ADMIN_EMAIL.toLowerCase()});if(!admin)admin=await User.create({name:'BattleArena Admin',email:process.env.ADMIN_EMAIL.toLowerCase(),password:await bcrypt.hash(process.env.ADMIN_PASSWORD,12),role:'admin'});
+if(!await Tournament.countDocuments())await Tournament.insertMany([{name:'BGMI Championship',game:'BGMI',format:'battle-royale',description:'Squad battle royale championship',date:new Date(Date.now()+86400000*7),maxTeams:16,createdBy:admin.id},{name:'Valorant Showdown',game:'Valorant',format:'single-elimination',description:'5v5 knockout tournament',date:new Date(Date.now()+86400000*10),maxTeams:8,createdBy:admin.id},{name:'Free Fire Clash',game:'Free Fire',format:'battle-royale',description:'Free Fire squad competition',date:new Date(Date.now()+86400000*14),maxTeams:12,createdBy:admin.id}]);
+console.log('Seed complete. Admin:',admin.email);await mongoose.disconnect();
